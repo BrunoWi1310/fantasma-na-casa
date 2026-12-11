@@ -7,11 +7,11 @@ Eixo x = colunas (0..15), eixo z = linhas (00 = rua, cresce para o fundo).
 ## Legenda do grid
 ```
 #  parede          J  janela (parede c/ vidro)   D  porta
-E  escada (sobe da linha 10 para a 07)            R  rua (asfalto)
+E  escada (sobe da linha 08 para a 11, sai no corredor de cima linha 12)   R  rua (asfalto)
 =  calçada / deck  "  grama   ~  piscina   P  garagem (pergola por cima)
 H  corredor/hall   C  cozinha  L  lavabo   S  sala estar/jantar
 G  área gourmet (coberta, telhado de madeira)   A  edícula (lavanderia/depósito)
-1  quarto da Olivia   H (andar de cima) hall + escritório aberto
+1  quarto da Olivia   2  quarto da filha do meio   3  quarto do filho caçula   H (em cima) corredor
 M  suíte do casal (closet e banheiro por dentro)   K  closet   B  banheiro
 ```
 
@@ -25,12 +25,12 @@ M  suíte do casal (closet e banheiro por dentro)   K  closet   B  banheiro
 04   PPPPPPPP"=""""""
 05   PPPPPPPP"=""""""
 06   #JJJ#####D###J##
-07   #CCCCCCC#HEE#LL#
+07   #CCCCCCC#HHH#LL#
 08   #CCCCCCC#HEE#LL#
 09   #CCCCCCCDHEE#LL#
 10   #CCCCCCC#HEE##D#
-11   #CCCCCCC#HHHHHH#
-12   #####D###HH#####
+11   #CCCCCCC#HEEHHH#
+12   #####D###HHHH###
 13   #SSSSSSSSSSSSSS#
 14   #SSSSSSSSSSSSSS#
 15   JSSSSSSSSSSSSSS#
@@ -51,24 +51,27 @@ M  suíte do casal (closet e banheiro por dentro)   K  closet   B  banheiro
 ```
 Área gourmet: lados abertos para o quintal (linha 23 → 24 sem parede, só cortina/toldo bege).
 
-## Andar superior (y = 3), linhas 06–18
+## Andar superior (y = 3), linhas 06–21 (avança sobre o gourmet, com 2 pilares)
 ```
      0123456789012345
-06   ##JJJJ####J##J##
-07   #1111111#HEE#BB#
-08   #1111111#HEE#BB#
-09   #1111111DHEE#BB#
-10   #1111111#HEE##D#
-11   #1111111#HHHHHH#
-12   ##########HHHHH#
-13   #MMMMMMMMDHHHHH#
-14   #MMMMMMMM#######
-15   #MMMMMMMM#KK#BB#
-16   #MMMMMMMMDKKDBB#
-17   #MMMMMMMM#KK#BB#
-18   ##JJJJ#######J##
+06   ##JJ###J##J##J##
+07   #2222#333####BB#
+08   #2222#333#EE#BB#
+09   #2222#333#EE#BB#
+10   #2222#333#EE#BB#
+11   ##D####D##EE##D#
+12   #HHHHHHHHHHHHHH#
+13   ####D#####D#####
+14   #11111#KK#MM#BB#
+15   #11111#KKDMMDBB#
+16   J11111####MM####
+17   #11111#MMMMMMMM#
+18   #11111#MMMMMMMM#
+19   #11111#MMMMMMMM#
+20   #11111#MMMMMMMM#
+21   ##JJJ####JJJJ###
 ```
-E no andar de cima = vão da escada (guarda-corpo de vidro). Telhado da casa: laje plana com platibanda (y=6). Área gourmet: telhado de madeira inclinado a y=3.
+E no andar de cima = vão da escada (guarda-corpo de vidro). Suíte: porta do corredor → hall da suíte (closet à esquerda, banheiro à direita) → quarto. Telhado da casa: laje plana com platibanda (y=6). Área gourmet: telhado de madeira inclinado a y=3.
 
 ## Paleta (hex)
 | Elemento | Cor |
@@ -108,7 +111,9 @@ E no andar de cima = vão da escada (guarda-corpo de vidro). Telhado da casa: la
 - **Edícula (A):** máquina de lavar, tanque, potes de ração e água dos cachorros, caminha.
 - **Garagem (P):** vaga sob pergola.
 - **Quarto da Olivia (1):** cama, parede aquarela (rosa/amarelo/verde-água), ar-condicionado, escrivaninha com luminária, guarda-roupa, estante de livros, tapete, planta, quadro, pendente.
-- **Hall/escritório aberto (H, em cima):** escrivaninha com notebook e cadeira (home office da Andreza), estante de livros, puff, tapete, planta, quadros.
+- **Quarto da filha do meio (2):** cama amarela, guarda-roupa, escrivaninha, tapete rosa, quadro, estrelinhas na parede, pendente.
+- **Quarto do filho caçula (3):** cama azul, TV com videogame, tapete, prateleira, brinquedos, pendente.
+- **Corredor (H, em cima):** passadeira, planta, quadros, 2 pendentes.
 - **Suíte (M):** cama casal com cabeceira capitonê bege #A39480, criados-mudos com abajur, painel madeira escura com TV, cômoda com espelho, poltrona, tapete, planta, quadro, ar-condicionado. Porta do hall dá no quarto; closet e banheiro por dentro.
 - **Closet (K):** arara com roupas coloridas e prateleiras.
 - **Portas:** madeira marrom #6B3E22. Bancada da churrasqueira encostada no muro lateral (não bloqueia as portas da sala).
@@ -119,8 +124,10 @@ E no andar de cima = vão da escada (guarda-corpo de vidro). Telhado da casa: la
 | | Altura (blocos) | Cabelo | Pele | Roupa típica | Traços |
 |---|---|---|---|---|---|
 | **Pai – Bruno** | 1.85 | castanho muito escuro #2A1E18, curto, laterais raspadas, topo bagunçado | clara #E8B996 | jaqueta puffer preta #1C1C1E, camiseta branca, calça jeans #34435E | barba cheia curta #2A1E18, óculos armação preta grossa, brinco prata, tatuagens escuras nas mãos |
-| **Mãe – Andreza** | 1.70 | ruivo-acobreado #B5562B, longo e liso até o peito, repartido | clara #F1C6A8 | top amarelo-claro #F3E9A6, calça rosa-claro #E9B8C0 | óculos aro fino dourado, tatuagens pequenas nos braços |
-| **Filha mais velha – Olivia** (~14) | 1.55 | ruivo-acobreado #B5562B, longo liso (da mãe) | clara #F1C6A8 | moletom verde-água #8FD3C7, short jeans | óculos aro fino (da mãe) |
+| **Mãe – Andreza** | 1.70 | ruivo-acobreado #B5562B (pintado), longo e liso até o peito, repartido | clara #F1C6A8 | top amarelo-claro #F3E9A6, calça rosa-claro #E9B8C0 | óculos aro fino dourado, tatuagens pequenas nos braços |
+| **Filha mais velha – Olivia** (~14) | 1.55 | castanho #5A3A28, longo liso | clara #F1C6A8 | moletom verde-água #8FD3C7, short jeans | óculos aro fino (da mãe) |
+| **Filha do meio** (sem nome) | 1.30 | castanho #4A3224, franja | clara #EDBE9F | vestido amarelo #F3D36B | sardas |
+| **Filho caçula** (sem nome) | 1.05 | castanho escuro #3A2A20, bagunçado | clara #E8B996 | camiseta azul com emblema, bermuda | óculos pretos |
 
 ## Animais
 - **Cachorro 1: Thor** – golden retriever, porte grande (0.9 alto × 1.3 comp.), dourado #D9A441, focinho/orelhas #B8812E.
@@ -130,8 +137,10 @@ E no andar de cima = vão da escada (guarda-corpo de vidro). Telhado da casa: la
 
 ## Rotina diária (hora do jogo → cômodo → atividade)
 **Bruno (pai):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 sai pela garagem (trabalho) · 12:10 volta para o almoço · 12:30 sala almoço · 13:30 sai · 18:00 chega pela frente · 18:30 gourmet churrasqueira · 19:30 sala jantar · 20:30 sala TV · 22:30 suíte dormir.
-**Andreza (mãe):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 escritório (andar de cima) · 12:00 cozinha cozinhar · 12:30 sala almoço · 14:00 edícula lavar roupa · 15:00 escritório · 17:00 quintal piscina · 19:00 cozinha cozinhar · 19:30 sala jantar · 21:00 sala TV · 23:00 suíte dormir.
+**Andreza (mãe):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 notebook na mesa da sala · 12:00 cozinha cozinhar · 12:30 sala almoço · 14:00 edícula lavar roupa · 15:00 notebook · 17:00 quintal piscina · 19:00 cozinha cozinhar · 19:30 sala jantar · 21:00 sala TV · 23:00 suíte dormir.
 **Olivia:** 07:00 cozinha café · 07:30 sai (escola) · 12:20 chega · 12:30 sala almoço · 14:00 quarto estudar · 15:30 quintal brincar com cachorros · 16:30 quarto celular · 17:00 quintal piscina · 19:30 sala jantar · 20:30 quarto celular · 23:00 dormir.
+**Filha do meio:** 07:00 café · 07:30 escola · 12:20 chega · 12:30 almoço · 14:00 quarto lição · 15:30 quintal com cachorros · 17:00 sofá TV · 19:30 jantar · 21:00 dormir.
+**Filho caçula:** 07:30 café · 08:00 brincar na sala · 10:00 quintal com cachorros · 12:30 almoço · 14:00 cochilo · 15:30 videogame no quarto · 17:00 piscina · 19:30 jantar · 20:30 dormir.
 **Thor:** 06:00 edícula comer · 07:00 segue quem está na cozinha · 09:00 quintal deitar ao sol · 12:30 sala embaixo da mesa · 15:30 quintal brincar/correr · 18:00 garagem esperar o pai · 19:30 sala caminha · 22:00 caminha dormir.
 **Pipoca:** 06:00 edícula comer · 08:00 sala caminha · 10:00 quintal brincar · 12:30 sala pedir comida · 14:00 quarto 3 dormir · 15:30 quintal correr · 18:00 segue quem chega · 21:00 quarto 2 dormir.
 **Mingau:** 06:00 cozinha comer · 07:00 sala espreguiçar · 09:00 sofá dormir enrolado · 13:00 arranhador · 15:00 quarto 1 cama · 19:00 cozinha comer · 21:00 sofá ao lado de alguém · 23:00 suíte dormir.

@@ -3,28 +3,29 @@ import * as THREE from 'three';
 
 export const TERREO = [
   'RRRRRRRRRRRRRRRR', '================', 'PPPPPPPP"=""""""', 'PPPPPPPP"=""""""',
-  'PPPPPPPP"=""""""', 'PPPPPPPP"=""""""', '#JJJ#####D###J##', '#CCCCCCC#HEE#LL#',
-  '#CCCCCCC#HEE#LL#', '#CCCCCCCDHEE#LL#', '#CCCCCCC#HEE##D#', '#CCCCCCC#HHHHHH#',
-  '#####D###HH#####', '#SSSSSSSSSSSSSS#', '#SSSSSSSSSSSSSS#', 'JSSSSSSSSSSSSSS#',
+  'PPPPPPPP"=""""""', 'PPPPPPPP"=""""""', '#JJJ#####D###J##', '#CCCCCCC#HHH#LL#',
+  '#CCCCCCC#HEE#LL#', '#CCCCCCCDHEE#LL#', '#CCCCCCC#HEE##D#', '#CCCCCCC#HEEHHH#',
+  '#####D###HHHH###', '#SSSSSSSSSSSSSS#', '#SSSSSSSSSSSSSS#', 'JSSSSSSSSSSSSSS#',
   '#SSSSSSSSSSSSSS#', '#SSSSSSSSSSSSSS#', '##JJDDJJ##JJDD##', '#GGGGGGGGGGGGGG#',
   '#GGGGGGGGGGGGGG#', '#GGGGGGGGGGGGGG#', '#GGGGGGGGGGGGGG#', '#GGGGGGGGGGGGGG#',
   '#""""""""""#AAA#', '#~~~~~=====DAAA#', '#~~~~~=====#AAA#', '#~~~~~=====#AAA#',
   '#==========#####', '################',
 ];
-// andar superior: linhas 06..18 (índice = linha); demais indefinidas
+// andar superior: linhas 06..21 (avança sobre parte do gourmet); demais indefinidas
 export const SUPERIOR = [];
 [
-  '##JJJJ####J##J##', '#1111111#HEE#BB#', '#1111111#HEE#BB#', '#1111111DHEE#BB#',
-  '#1111111#HEE##D#', '#1111111#HHHHHH#', '##########HHHHH#', '#MMMMMMMMDHHHHH#',
-  '#MMMMMMMM#######', '#MMMMMMMM#KK#BB#', '#MMMMMMMMDKKDBB#', '#MMMMMMMM#KK#BB#',
-  '##JJJJ#######J##',
+  '##JJ###J##J##J##', '#2222#333####BB#', '#2222#333#EE#BB#', '#2222#333#EE#BB#',
+  '#2222#333#EE#BB#', '##D####D##EE##D#', '#HHHHHHHHHHHHHH#', '####D#####D#####',
+  '#11111#KK#MM#BB#', '#11111#KKDMMDBB#', 'J11111####MM####', '#11111#MMMMMMMM#',
+  '#11111#MMMMMMMM#', '#11111#MMMMMMMM#', '#11111#MMMMMMMM#', '##JJJ####JJJJ###',
 ].forEach((l, i) => (SUPERIOR[6 + i] = l));
+export const FIM_SUP = 21;
 export const ANDAR_Y = [0, 4];
 
 const PISO = {
   C: '#ECECEA', A: '#ECECEA', L: '#D9C3A0', H: '#D9C3A0', S: '#D9C3A0', D: '#D9C3A0', E: '#D9C3A0',
   G: '#D9CDB5', R: '#5A5A5A', '=': '#CFC8B8', '"': '#6DAA3C', '~': '#3BA7D9', P: '#BDB8AE',
-  1: '#7A4A2A', 2: '#7A4A2A', 3: '#7A4A2A', M: '#7A4A2A', K: '#7A4A2A', B: '#F5F5F3',
+  1: '#7A4A2A', 2: '#8A5A36', 3: '#7A4A2A', M: '#7A4A2A', K: '#7A4A2A', B: '#F5F5F3',
 };
 const FORA = 'R="~P', BRANCO = '#F2F0EA', INTERNA = '#F3EFE6', FACHADA = ['#C9DC8A', '#9CC66A'];
 const ehParede = ch => ch === '#' || ch === 'J' || ch === 'D';
@@ -53,7 +54,7 @@ function construirAndar(g, andar) {
       if (!ehParede(ch)) {
         if (andar === 0) b(x, -0.02, z, 1, 0.04, 1, PISO[ch]);
         if (ch === 'E' && andar === 0) {
-          const k = 11 - z; // degraus: linha 10 = 1 bloco ... linha 07 = 4 blocos
+          const k = z - 7; // degraus: linha 08 = 1 bloco ... linha 11 = 4 blocos (sobe para o fundo)
           b(x, 0, z, 1, k - 0.08, 1, BRANCO); b(x, k - 0.08, z, 1, 0.08, 1, '#8A4B2A');
           for (let y = 0; y < k; y++) sol(x, y, z);
         }
@@ -88,13 +89,14 @@ function porta(x, y, z, aoLongoX, vidro) {
 }
 
 function lajes() {
-  for (let z = 6; z <= 18; z++) for (let x = 0; x < 16; x++) {
+  for (let z = 6; z <= FIM_SUP; z++) for (let x = 0; x < 16; x++) {
     const ch = SUPERIOR[z][x];
     if (ch !== 'E') { b(x, 3, z, 1, 0.9, 1, INTERNA); b(x, 3.9, z, 1, 0.1, 1, PISO[ch] || INTERNA); sol(x, 3, z); }
     b(x, 7, z, 1, 0.3, 1, BRANCO); sol(x, 7, z);
-    if (x === 0 || x === 15 || z === 6 || z === 18) { b(x, 7.3, z, 1, 0.7, 1, BRANCO); }
+    if (x === 0 || x === 15 || z === 6 || z === FIM_SUP) { b(x, 7.3, z, 1, 0.7, 1, BRANCO); }
   }
-  for (let z = 19; z <= 23; z++) { // telhado gourmet
+  for (const x of [6.1, 11.6]) b(x, 0, FIM_SUP + 0.3, 0.4, 3, 0.4, BRANCO); // pilares sob o andar de cima
+  for (let z = FIM_SUP + 1; z <= 23; z++) { // telhado gourmet (parte descoberta pelo andar de cima)
     b(0, 3, z, 16, 0.3, 1, '#C98B5A'); b(0, 2.75, z + 0.4, 16, 0.25, 0.2, '#A0642E');
     for (let x = 0; x < 16; x++) sol(x, 3, z);
   }
@@ -103,7 +105,7 @@ function lajes() {
   for (const [x, z] of [[0, 2], [7.6, 2], [0, 5.6], [7.6, 5.6]]) b(x, 0, z, 0.4, 3, 0.4, '#BDB8AE');
   b(0, 3, 2, 8, 0.3, 0.4, '#BDB8AE'); b(0, 3, 5.6, 8, 0.3, 0.4, '#BDB8AE');
   for (let z = 2.5; z < 5.6; z += 0.5) b(0, 3.3, z, 8, 0.15, 0.15, '#BDB8AE');
-  v(9.95, 1, 8, 0.05, 4.1, 3); v(10, 4, 10.97, 2, 1.1, 0.05); // guarda-corpo de vidro da escada
+  v(9.95, 1, 8, 0.05, 4.1, 4); // guarda-corpo de vidro da escada
 }
 
 // ---- móveis (compostos de blocos) ----
@@ -179,42 +181,49 @@ function moveis() {
   b(14.3, 0.6, 26, 0.65, 0.3, 0.6, '#E0E0E0'); b(14.5, 0, 26.2, 0.2, 0.6, 0.2, '#E0E0E0');
   b(12.2, 0, 27.2, 0.3, 0.12, 0.3, '#3F8FCB'); b(12.6, 0, 27.2, 0.3, 0.12, 0.3, '#C0C0C0');
   b(12.2, 0, 24.2, 1.1, 0.25, 0.9, '#4A6FA5');
-  // quarto da Olivia
-  cama(1, 4, 9.6, 2, 1.4, '#F4C6D4'); b(1.3, 4.7, 10.6, 0.25, 0.3, 0.25, '#C68A4A');
-  for (const [y, z, c] of [[5.3, 9.5, '#F4B6C8'], [5.9, 10.3, '#F3E08A'], [5.2, 11, '#9FDCCF'], [6.1, 8.9, '#9FDCCF'], [5.6, 8.1, '#F3E08A']]) b(1, y, z, 0.03, 0.75, 0.85, c);
-  b(5, 6.3, 7, 1, 0.3, 0.25, BRANCO);
-  mesa(7.35, 4, 7.3, 0.6, 1.4, 0.75, BRANCO); b(6.85, 4, 7.8, 0.45, 0.48, 0.45, '#F4B6C8'); b(7.5, 4.75, 7.45, 0.25, 0.3, 0.2, '#F3E08A');
-  b(4.2, 4, 11.4, 2.2, 2.3, 0.6, BRANCO); b(5.28, 4, 11.39, 0.04, 2.3, 0.01, '#BBBBBB');
-  b(3.3, 4, 8.3, 2.2, 0.02, 1.4, '#E9B8C0'); estante(6.1, 4, 7, 1.1, 1.8, 0.35); planta(1.2, 4, 7.2);
-  quadro(2.2, 5.3, 11.96, 'x', -1, 0.8, 0.6, '#9FDCCF'); pendente(4, 9.3);
-  // hall e escritório aberto (loft)
-  quadro(8.98, 5.1, 7.4, 'z', 1, 0.6, 0.8, '#F3E08A'); quadro(8.98, 5.1, 10.3, 'z', 1, 0.6, 0.8, '#6F8FB5');
-  mesa(10.9, 4, 13.35, 1.8, 0.6, 0.75, '#C9B79A'); cadeira(11.6, 4, 12.7, '#3A2418', 0);
-  b(11.5, 4.75, 13.45, 0.45, 0.03, 0.3, '#555555'); b(11.5, 4.78, 13.72, 0.45, 0.3, 0.03, '#222222');
-  estante(14.4, 4, 11.9, 0.55, 2.2, 1.9); b(12.8, 4, 12.2, 0.6, 0.4, 0.6, '#C47A4A');
-  b(10.3, 4, 11.3, 3, 0.02, 1.8, '#8FAFC9'); planta(10.1, 4, 13.4);
-  quadro(11.2, 5.6, 13.96, 'x', -1, 1.2, 0.7, '#E5B82E'); pendente(12, 12.3);
+  // quarto da filha do meio (frente, esquerda)
+  cama(1, 4, 7.2, 2, 1.2, '#F3D36B'); b(1.3, 4.7, 7.9, 0.25, 0.3, 0.25, '#E9B8C0');
+  b(4.4, 4, 7.2, 0.6, 2.2, 1.8, BRANCO); b(4.39, 4, 8.1, 0.01, 2.2, 0.04, '#BBBBBB');
+  mesa(1, 4, 9.4, 0.6, 1.2, 0.7, BRANCO); b(1.6, 4, 9.75, 0.45, 0.45, 0.45, '#F3D36B');
+  b(2.4, 4, 9, 1.6, 0.02, 1.2, '#E9B8C0'); quadro(2.2, 5.5, 10.96, 'x', -1, 0.7, 0.5, '#F4B6C8');
+  for (const [y, z, c] of [[5.4, 8.6, '#F4B6C8'], [5.9, 9.5, '#9FDCCF']]) b(1, y, z, 0.03, 0.4, 0.4, c); // estrelinhas
+  pendente(2.8, 8.8);
+  // quarto do filho caçula (frente, meio)
+  cama(6, 4, 7.2, 2, 1, '#3F6FCB');
+  tv(8.92, 4.9, 8.8, 0.7); b(8.5, 4, 9, 0.4, 0.15, 0.3, '#222222'); b(6.4, 4, 9.2, 1.6, 0.02, 1, '#9FDCCF');
+  b(5.97, 5.3, 9.2, 0.03, 0.5, 0.5, '#C98B5A'); b(5.96, 5.5, 9.05, 0.04, 0.1, 0.8, '#8A6A4A'); b(5.97, 4.9, 10.2, 0.03, 0.35, 0.35, '#3F8FCB');
+  for (const [x, c] of [[6.3, '#D64545'], [6.6, '#E5B82E'], [7.0, '#4BA35A']]) b(x, 4, 10.4, 0.3, 0.3, 0.3, c); // brinquedos
+  pendente(7.2, 8.8);
   // banheiro social
   b(14.4, 4, 7.1, 0.6, 0.8, 0.8, BRANCO); b(14.35, 4.8, 7.1, 0.65, 0.06, 0.8, '#CFC6B5'); b(14.95, 5.1, 7.15, 0.04, 0.8, 0.7, '#CFE3EA');
-  vaso(13.1, 4, 7.05); v(13.95, 4, 8.4, 0.05, 2, 1.6); b(13.2, 6.1, 9.1, 0.2, 0.05, 0.2, '#B0B4B8'); b(13, 4, 9.3, 0.03, 3, 0.15, '#3E6B1F');
-  // suíte: quarto com closet e banheiro por dentro
-  cama(1, 4, 14.6, 2.1, 1.8, '#E8E2D4', '#A39480');
-  for (const z of [14.1, 16.45]) { b(1, 4, z, 0.45, 0.55, 0.45, '#D8C9A0'); b(1.12, 4.55, z + 0.12, 0.2, 0.3, 0.2, '#FFF3C4'); }
-  b(8.9, 4, 14.2, 0.1, 2.6, 1.7, '#3B2A22'); tv(8.85, 5, 14.4, 1.3);
-  b(3.5, 4, 14.4, 2.4, 0.02, 2.2, '#C9B79A'); b(4, 6.3, 13, 1.1, 0.3, 0.25, BRANCO);
-  b(5.5, 4, 17.45, 2, 0.8, 0.55, '#D8C9A0'); b(6, 4.9, 17.9, 1, 1, 0.05, '#CFE3EA');
-  b(3, 4, 17.3, 0.8, 0.45, 0.65, '#8C8C8C'); b(3, 4.45, 17.75, 0.8, 0.5, 0.2, '#7A7A7A');
-  planta(8.4, 4, 17.4); quadro(1.02, 5.6, 14.9, 'z', 1, 1.2, 0.6, '#C47A4A'); pendente(4.5, 15.5);
-  // closet
-  b(10, 6, 15.2, 2, 0.04, 0.04, '#B0B4B8');
+  vaso(13.1, 4, 7.05); v(13.95, 4, 8.6, 0.05, 2, 1.6); b(13.2, 6.1, 9.4, 0.2, 0.05, 0.2, '#B0B4B8'); b(13, 4, 9.6, 0.03, 3, 0.15, '#3E6B1F');
+  // corredor
+  b(1.5, 4, 12.2, 8, 0.02, 0.6, '#8FAFC9'); planta(1.1, 4, 12.3);
+  quadro(3.4, 5.1, 12.02, 'x', 1, 0.8, 0.6, '#F3E08A'); quadro(5.6, 5.1, 12.98, 'x', -1, 0.8, 0.6, '#6F8FB5');
+  quadro(12.4, 5.1, 12.98, 'x', -1, 0.8, 0.6, '#E5B82E'); pendente(5, 12.4); pendente(12.5, 12.4);
+  // quarto da Olivia (fundo, esquerda)
+  cama(1, 4, 17.6, 2, 1.4, '#F4C6D4'); b(1.3, 4.7, 18.6, 0.25, 0.3, 0.25, '#C68A4A');
+  for (const [y, z, c] of [[5.3, 17.5, '#F4B6C8'], [5.9, 18.3, '#F3E08A'], [5.2, 19, '#9FDCCF'], [6.1, 16.9, '#9FDCCF'], [5.6, 19.8, '#F3E08A']]) b(1, y, z, 0.03, 0.75, 0.85, c);
+  mesa(5.35, 4, 14.4, 0.6, 1.4, 0.75, BRANCO); b(4.85, 4, 14.9, 0.45, 0.48, 0.45, '#F4B6C8'); b(5.5, 4.75, 14.55, 0.25, 0.3, 0.2, '#F3E08A');
+  b(1, 4, 14, 1.6, 2.3, 0.6, BRANCO); b(1.79, 4, 14.6, 0.04, 2.3, 0.01, '#BBBBBB'); b(3, 6.3, 14, 1, 0.3, 0.25, BRANCO);
+  b(2.5, 4, 15.5, 2, 0.02, 1.5, '#E9B8C0'); estante(5.65, 4, 18, 0.35, 1.8, 1.1); planta(5.4, 4, 20.4);
+  quadro(5.96, 5.3, 16.2, 'z', -1, 0.8, 0.6, '#9FDCCF'); pendente(3.2, 17);
+  // suíte: hall da suíte com closet e banheiro, quarto ao fundo
+  cama(7, 4, 18, 2.1, 1.8, '#E8E2D4', '#A39480');
+  for (const z of [17.5, 19.85]) { b(7, 4, z, 0.45, 0.55, 0.45, '#D8C9A0'); b(7.12, 4.55, z + 0.12, 0.2, 0.3, 0.2, '#FFF3C4'); }
+  b(14.9, 4, 17.8, 0.1, 2.6, 2.2, '#3B2A22'); tv(14.85, 5, 18.2, 1.4);
+  b(9.6, 4, 17.6, 2.4, 0.02, 2.4, '#C9B79A'); b(7.5, 6.3, 17, 1.1, 0.3, 0.25, BRANCO);
+  b(12.8, 4, 20.45, 2, 0.8, 0.55, '#D8C9A0'); b(13.3, 4.9, 20.95, 1, 1, 0.05, '#CFE3EA');
+  b(13.5, 4, 17.2, 0.8, 0.45, 0.65, '#8C8C8C'); b(13.5, 4.45, 17.2, 0.8, 0.5, 0.2, '#7A7A7A');
+  planta(10.4, 4, 14.2); quadro(7.02, 5.6, 18.3, 'z', 1, 1.2, 0.6, '#C47A4A'); pendente(11, 18.5);
+  // closet (x7-8)
   const roupas = ['#1C1C1E', '#F3E9A6', '#E9B8C0', '#34435E', '#FFFFFF', '#8FD3C7', '#B5562B'];
-  for (let k = 0; k < 7; k++) b(10.1 + k * 0.26, 5, 15.05, 0.18, 0.9, 0.35, roupas[k]);
-  b(10, 4, 17.45, 2, 2.6, 0.55, BRANCO);
-  for (let y = 4.6; y < 6.5; y += 0.6) b(10, y, 17.4, 2, 0.04, 0.05, '#E0E0E0');
-  for (let k = 0; k < 5; k++) b(10.15 + k * 0.38, 4.05, 17.5, 0.25, 0.15, 0.35, roupas[k + 1]);
-  // banheiro da suíte
-  b(14.4, 4, 15.1, 0.6, 0.8, 0.8, BRANCO); b(14.35, 4.8, 15.1, 0.65, 0.06, 0.8, '#CFC6B5'); b(14.95, 5.1, 15.15, 0.04, 0.8, 0.7, '#CFE3EA');
-  vaso(13.1, 4, 15.05); v(13, 4, 16.95, 2, 2, 0.05); b(13.9, 6.1, 17.6, 0.2, 0.05, 0.2, '#B0B4B8'); b(14.97, 4, 17.4, 0.03, 3, 0.15, '#3E6B1F');
+  b(7, 6, 14.2, 2, 0.04, 0.04, '#B0B4B8');
+  for (let k = 0; k < 7; k++) b(7.1 + k * 0.26, 5, 14.05, 0.18, 0.9, 0.35, roupas[k]);
+  b(7, 4, 14.6, 0.5, 2.6, 1.4, BRANCO); for (let y = 4.6; y < 6.5; y += 0.6) b(7.45, y, 14.6, 0.05, 0.04, 1.4, '#E0E0E0');
+  // banheiro da suíte (x13-14)
+  b(14.4, 4, 14.1, 0.6, 0.8, 0.8, BRANCO); b(14.35, 4.8, 14.1, 0.65, 0.06, 0.8, '#CFC6B5'); b(14.95, 5.1, 14.15, 0.04, 0.8, 0.7, '#CFE3EA');
+  vaso(13.1, 4, 14.05); v(13.95, 4, 15.1, 0.05, 2, 0.9); b(14.4, 6.1, 15.5, 0.2, 0.05, 0.2, '#B0B4B8'); b(14.97, 4, 15.6, 0.03, 3, 0.15, '#3E6B1F');
 }
 
 export function instancias(lista, mat, comCor) {

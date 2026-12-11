@@ -28,13 +28,18 @@ export function criarFantasma(camera, dom) {
 
   // mouse + pointer lock
   const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const celular = touch && matchMedia('(pointer: coarse)').matches;
   if (touch) document.body.classList.add('touch');
-  $('inicio').addEventListener('click', () => {
+  if (celular) $('dica').textContent = 'Joystick: andar · arraste a tela: olhar · ▲▼ subir/descer · G colisão';
+  let comMouse = false;
+  $('inicio').addEventListener('click', e => {
     $('inicio').style.display = 'none';
-    if (!touch) Promise.resolve(dom.requestPointerLock()).catch(() => {});
+    comMouse = e.pointerType !== 'touch' && !celular;
+    if (comMouse) Promise.resolve(dom.requestPointerLock()).catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => {});
   });
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && !touch) $('inicio').style.display = 'flex';
+    if (!document.pointerLockElement && comMouse) $('inicio').style.display = 'flex';
   });
   addEventListener('mousemove', e => {
     if (document.pointerLockElement !== dom) return;
@@ -51,29 +56,34 @@ export function criarFantasma(camera, dom) {
     let joyId = null, lookId = null, lx = 0, ly = 0;
     base.addEventListener('touchstart', e => { joyId = e.changedTouches[0].identifier; moverJoy(e.changedTouches[0]); e.preventDefault(); });
     function moverJoy(tc) {
-      const r = base.getBoundingClientRect();
-      let dx = (tc.clientX - r.left - 60) / 50, dy = (tc.clientY - r.top - 60) / 50;
+      const r = base.getBoundingClientRect(), raio = r.width / 2;
+      let dx = (tc.clientX - r.left - raio) / (raio * 0.8), dy = (tc.clientY - r.top - raio) / (raio * 0.8);
       const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+      if (m < 0.15) dx = dy = 0; // zona morta
       joy.x = dx; joy.y = dy;
-      bola.style.transform = `translate(${dx * 40}px,${dy * 40}px)`;
+      bola.style.transform = `translate(${dx * raio * 0.65}px,${dy * raio * 0.65}px)`;
     }
-    dom.addEventListener('touchstart', e => { const tc = e.changedTouches[0]; lookId = tc.identifier; lx = tc.clientX; ly = tc.clientY; });
+    dom.addEventListener('touchstart', e => {
+      if (lookId !== null) return;
+      const tc = e.changedTouches[0]; lookId = tc.identifier; lx = tc.clientX; ly = tc.clientY;
+    }, { passive: true });
     addEventListener('touchmove', e => {
       for (const tc of e.changedTouches) {
         if (tc.identifier === joyId) moverJoy(tc);
-        else if (tc.identifier === lookId) { olhar((tc.clientX - lx) * 0.005, (tc.clientY - ly) * 0.005); lx = tc.clientX; ly = tc.clientY; }
+        else if (tc.identifier === lookId) { olhar((tc.clientX - lx) * 0.006, (tc.clientY - ly) * 0.006); lx = tc.clientX; ly = tc.clientY; }
       }
       e.preventDefault();
     }, { passive: false });
-    addEventListener('touchend', e => {
+    const soltar = e => {
       for (const tc of e.changedTouches) {
         if (tc.identifier === joyId) { joyId = null; joy.x = joy.y = 0; bola.style.transform = ''; }
         if (tc.identifier === lookId) lookId = null;
       }
-    });
+    };
+    addEventListener('touchend', soltar); addEventListener('touchcancel', soltar);
     const botao = (id, k) => {
       $(id).addEventListener('touchstart', e => { vert[k] = 1; e.preventDefault(); e.stopPropagation(); });
-      $(id).addEventListener('touchend', () => (vert[k] = 0));
+      for (const ev of ['touchend', 'touchcancel']) $(id).addEventListener(ev, () => (vert[k] = 0));
     };
     botao('up', 'up'); botao('down', 'down');
     $('gbt').addEventListener('touchstart', e => { alternarColisao(); e.preventDefault(); e.stopPropagation(); });

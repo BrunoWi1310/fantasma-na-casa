@@ -5,7 +5,8 @@ import { criarMundoVivo } from './rotina.js';
 import { criarMundo } from './mundo.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const leve = matchMedia('(pointer: coarse)').matches; // celular: menos pixels para rodar liso
+renderer.setPixelRatio(Math.min(devicePixelRatio, leve ? 1.25 : 2));
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 
@@ -38,7 +39,7 @@ addEventListener('resize', () => {
 });
 
 // luzes da casa (acendem à noite)
-const lampadas = [[4, 2.5, 9.5], [5, 2.5, 15.5], [12, 2.5, 15.5], [9, 2.5, 21], [8, 2.5, 26], [4, 6.5, 8], [4, 6.5, 12.5], [5, 6.5, 16], [13.5, 6.5, 8.5]]
+const lampadas = [[4, 2.5, 9.5], [5, 2.5, 15.5], [12, 2.5, 15.5], [9, 2.5, 21], [8, 2.5, 26], [2.5, 6.5, 9], [7, 6.5, 9], [8, 6.5, 12.5], [3, 6.5, 17.5], [11, 6.5, 18.5]]
   .map(([x, y, z]) => { const l = new THREE.PointLight('#ffd9a0', 0, 8, 1); l.position.set(x, y, z); scene.add(l); return l; });
 const CEU_DIA = new THREE.Color('#8EC9F0'), CEU_NOITE = new THREE.Color('#0E1630'), CEU_TARDE = new THREE.Color('#F0A070');
 const suave = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
