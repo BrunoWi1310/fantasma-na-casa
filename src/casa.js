@@ -70,6 +70,10 @@ function construirAndar(g, andar) {
       } else { // porta
         b(x, y0 + 2, z, 1, h - 2, 1, cor);
         for (let y = 2; y < h; y++) sol(x, y0 + y, z);
+        if (andar === 0) { // piso sob a porta, com a cor do cômodo vizinho
+          const viz = [linha[x - 1], linha[x + 1], g[z + 1]?.[x], g[z - 1]?.[x]].find(c => PISO[c]);
+          b(x, -0.02, z, 1, 0.04, 1, PISO[viz] || '#D9C3A0');
+        }
         porta(x, y0, z, aoLongoX, andar === 0 && z === 18);
       }
     });

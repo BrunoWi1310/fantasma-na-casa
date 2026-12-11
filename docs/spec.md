@@ -136,10 +136,11 @@ E no andar de cima = vão da escada (guarda-corpo de vidro). Suíte: porta do co
 - **Gato 2: Frajola** – preto #1E1E1E com peito e patas brancos.
 
 ## Rotina diária (hora do jogo → cômodo → atividade)
-**Bruno (pai):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 sai pela garagem (trabalho) · 12:10 volta para o almoço · 12:30 sala almoço · 13:30 sai · 18:00 chega pela frente · 18:30 gourmet churrasqueira · 19:30 sala jantar · 20:30 sala TV · 22:30 suíte dormir.
+**Bruno (pai):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 trabalha de casa (notebook na mesa) · 12:30 sala almoço · 13:30 notebook · 16:00 quintal com cachorros · 17:00 sofá · 18:30 gourmet churrasqueira · 19:30 sala jantar · 20:30 sala TV · 22:30 suíte dormir.
 **Andreza (mãe):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 notebook na mesa da sala · 12:00 cozinha cozinhar · 12:30 sala almoço · 14:00 edícula lavar roupa · 15:00 notebook · 17:00 quintal piscina · 19:00 cozinha cozinhar · 19:30 sala jantar · 21:00 sala TV · 23:00 suíte dormir.
-**Olivia:** 07:00 cozinha café · 07:30 sai (escola) · 12:20 chega · 12:30 sala almoço · 14:00 quarto estudar · 15:30 quintal brincar com cachorros · 16:30 quarto celular · 17:00 quintal piscina · 19:30 sala jantar · 20:30 quarto celular · 23:00 dormir.
-**Filha do meio:** 07:00 café · 07:30 escola · 12:20 chega · 12:30 almoço · 14:00 quarto lição · 15:30 quintal com cachorros · 17:00 sofá TV · 19:30 jantar · 21:00 dormir.
+A família nunca sai de casa. Filhos menores sem placa de nome.
+**Olivia:** 07:00 cozinha café · 07:30 aula online no quarto · 10:30 celular · 12:30 sala almoço · 14:00 quarto estudar · 15:30 quintal brincar com cachorros · 16:30 quarto celular · 17:00 quintal piscina · 19:30 sala jantar · 20:30 quarto celular · 23:00 dormir.
+**Filha do meio:** 07:00 café · 07:30 aula online · 10:00 quintal · 12:30 almoço · 14:00 quarto lição · 15:30 quintal com cachorros · 17:00 sofá TV · 19:30 jantar · 21:00 dormir.
 **Filho caçula:** 07:30 café · 08:00 brincar na sala · 10:00 quintal com cachorros · 12:30 almoço · 14:00 cochilo · 15:30 videogame no quarto · 17:00 piscina · 19:30 jantar · 20:30 dormir.
 **Thor:** 06:00 edícula comer · 07:00 segue quem está na cozinha · 09:00 quintal deitar ao sol · 12:30 sala embaixo da mesa · 15:30 quintal brincar/correr · 18:00 garagem esperar o pai · 19:30 sala caminha · 22:00 caminha dormir.
 **Pipoca:** 06:00 edícula comer · 08:00 sala caminha · 10:00 quintal brincar · 12:30 sala pedir comida · 14:00 quarto 3 dormir · 15:30 quintal correr · 18:00 segue quem chega · 21:00 quarto 2 dormir.

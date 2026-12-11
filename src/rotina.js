@@ -55,19 +55,19 @@ const sorteio = l => l[Math.floor(Math.random() * l.length)];
 
 // 'HH:MM ponto pose Texto'
 const ROTINAS = {
-  pai: ['06:30 cama_pai deitar Acordando', '07:00 cafe_pai trabalhar Tomando café', '08:00 fora fora Trabalhando fora',
-    '12:10 entrada parado Voltando para o almoço', '12:30 j_pai comer Almoçando', '13:30 fora fora Trabalhando fora',
-    '18:00 entrada parado Chegando em casa', '18:30 churrasco trabalhar Fazendo churrasco', '19:30 j_pai comer Jantando',
+  pai: ['06:30 cama_pai deitar Acordando', '07:00 cafe_pai trabalhar Tomando café', '08:00 j_pai notebook Trabalhando de casa',
+    '12:30 j_pai comer Almoçando', '13:30 j_pai notebook Trabalhando de casa', '16:00 ~quintal brincar Brincando com os cachorros',
+    '17:00 sofa1 sentar Descansando no sofá', '18:30 churrasco trabalhar Fazendo churrasco', '19:30 j_pai comer Jantando',
     '20:30 sofa1 sentar Vendo TV', '22:30 cama_pai dormir Dormindo'],
   mae: ['06:30 cama_mae deitar Acordando', '07:00 cafe_mae trabalhar Tomando café', '08:00 j_mae notebook Trabalhando no notebook',
     '12:00 cozinhar trabalhar Cozinhando', '12:30 j_mae comer Almoçando', '14:00 lavar trabalhar Lavando roupa',
     '15:00 j_mae notebook Trabalhando no notebook', '17:00 ~piscina nadar Nadando na piscina', '19:00 cozinhar trabalhar Fazendo o jantar',
     '19:30 j_mae comer Jantando', '21:00 sofa2 sentar Vendo TV', '23:00 cama_mae dormir Dormindo'],
-  olivia: ['07:00 cafe_h trabalhar Tomando café', '07:30 fora fora Na escola', '12:20 entrada parado Chegando da escola',
+  olivia: ['07:00 cafe_h trabalhar Tomando café', '07:30 estudar_h estudar Aula online', '10:30 celular_h celular No celular',
     '12:30 j_h comer Almoçando', '14:00 estudar_h estudar Estudando', '15:30 ~quintal brincar Brincando com os cachorros',
     '16:30 celular_h celular No celular', '17:00 ~piscina nadar Nadando na piscina', '19:30 j_h comer Jantando',
     '20:30 celular_h celular No celular', '23:00 cama_h dormir Dormindo'],
-  filha: ['07:00 cafe_l trabalhar Tomando café', '07:30 fora fora Na escola', '12:20 entrada parado Chegando da escola',
+  filha: ['07:00 cafe_l trabalhar Tomando café', '07:30 licao_l estudar Aula online', '10:00 ~quintal brincar Brincando no quintal',
     '12:30 j_l comer Almoçando', '14:00 licao_l estudar Fazendo lição', '15:30 ~quintal brincar Brincando com os cachorros',
     '17:00 sofa3 sentar Vendo TV', '19:30 j_l comer Jantando', '21:00 cama_l dormir Dormindo'],
   filho: ['07:30 cafe_d trabalhar Tomando café', '08:00 brincar_d brincar Brincando na sala', '10:00 ~quintal brincar Brincando com os cachorros',
@@ -240,7 +240,7 @@ export function criarMundoVivo(scene) {
       if (a.reacao === 'latir') pose = 'latir';
       if (fugindo) pose = a.movendo ? 'correr' : 'arrepiar';
       animar(a.m, pose, t, a.movendo);
-      a.placa.visible = root.visible && dist(pos, g) < 5 && Math.abs(g.y - pos.y) < 4;
+      a.placa.visible = root.visible && !a.def.semPlaca &&dist(pos, g) < 5 && Math.abs(g.y - pos.y) < 4;
     }
   }
 

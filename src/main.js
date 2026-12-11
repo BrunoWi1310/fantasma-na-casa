@@ -16,7 +16,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#8EC9F0');
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 400);
 
-const amb = new THREE.HemisphereLight('#ffffff', '#c8c0b0', 2.2);
+const amb = new THREE.HemisphereLight('#d8ecff', '#a8977e', 1.4);
 const sol = new THREE.DirectionalLight('#fff6e0', 1.6);
 sol.position.set(20, 40, -10);
 sol.castShadow = true; sol.shadow.mapSize.set(leve ? 1024 : 2048, leve ? 1024 : 2048);
@@ -60,7 +60,7 @@ addEventListener('resize', () => {
 
 // luzes da casa (acendem à noite)
 const lampadas = [[4, 2.5, 9.5], [5, 2.5, 15.5], [12, 2.5, 15.5], [9, 2.5, 21], [8, 2.5, 26], [2.5, 6.5, 9], [7, 6.5, 9], [8, 6.5, 12.5], [3, 6.5, 17.5], [11, 6.5, 18.5]]
-  .map(([x, y, z]) => { const l = new THREE.PointLight('#ffd9a0', 0, 8, 1); l.position.set(x, y, z); scene.add(l); return l; });
+  .map(([x, y, z]) => { const l = new THREE.PointLight('#ffcf8a', 0, 9, 1.4); l.position.set(x, y, z); scene.add(l); return l; });
 const CEU_DIA = new THREE.Color('#8EC9F0'), CEU_NOITE = new THREE.Color('#0E1630'), CEU_TARDE = new THREE.Color('#F0A070');
 const suave = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 const hud = { hora: document.getElementById('hora'), acao: document.getElementById('acao') };
@@ -69,15 +69,18 @@ function cicloDia(h) {
   const dia = Math.min(suave(5.5, 7, h), 1 - suave(17.5, 19, h));
   scene.background.copy(CEU_NOITE).lerp(CEU_DIA, dia);
   if (dia > 0 && dia < 1) scene.background.lerp(CEU_TARDE, 0.35 * Math.sin(dia * Math.PI));
-  amb.intensity = 0.35 + 1.85 * dia; sol.intensity = 1.6 * dia;
+  // menos luz ambiente e sol mais forte = mais contraste e sombras marcadas; à noite vira luar azulado
+  amb.intensity = 0.25 + 1.15 * dia; sol.intensity = 0.35 + 2.65 * dia;
   const ang = ((h - 6) / 12) * Math.PI;
-  sol.position.set(8 + Math.cos(ang) * 40, Math.max(6, Math.sin(ang) * 45), 14 - 22);
-  sol.color.setHSL(0.1, 0.6, 0.6 + 0.35 * Math.sin(Math.min(1, Math.max(0, ang / Math.PI)) * Math.PI)); // sol mais alaranjado cedo e no fim da tarde
+  if (dia > 0.05) {
+    sol.position.set(8 + Math.cos(ang) * 40, Math.max(6, Math.sin(ang) * 45), 14 - 22);
+    sol.color.setHSL(0.1, 0.6, 0.6 + 0.35 * Math.sin(Math.min(1, Math.max(0, ang / Math.PI)) * Math.PI)); // alaranjado cedo e no fim da tarde
+  } else { sol.position.set(25, 45, -2); sol.color.set('#8fa8ff'); }
   ceuU.horiz.value.copy(scene.background).lerp(new THREE.Color('#ffffff'), 0.35 * dia);
   ceuU.topo.value.copy(scene.background).multiplyScalar(0.75);
   ceu.position.copy(camera.position);
   const acesas = h > 17.3 || h < 7 ? (h > 23.5 || h < 5.5 ? 0 : 1) : 0;
-  for (const l of lampadas) l.intensity += (acesas * 2.5 - l.intensity) * 0.05;
+  for (const l of lampadas) l.intensity += (acesas * 5 - l.intensity) * 0.05;
   scene.fog.color.copy(scene.background);
   return dia < 0.5;
 }
