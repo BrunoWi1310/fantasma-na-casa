@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { criarFantasma } from './fantasma.js';
+import { criarCasa } from './casa.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -10,8 +11,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#8EC9F0');
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 300);
 
-const amb = new THREE.HemisphereLight('#ffffff', '#6DAA3C', 0.7);
-const sol = new THREE.DirectionalLight('#fff6e0', 1.0);
+const amb = new THREE.HemisphereLight('#ffffff', '#c8c0b0', 2.2);
+const sol = new THREE.DirectionalLight('#fff6e0', 1.6);
 sol.position.set(20, 40, -10);
 scene.add(amb, sol);
 
@@ -20,9 +21,11 @@ const chao = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLam
 chao.rotation.x = -Math.PI / 2;
 scene.add(chao);
 
+const casa = criarCasa();
+scene.add(casa.grupo);
+
 const fantasma = criarFantasma(camera, renderer.domElement);
-// mundo sólido: por enquanto só o chão (y < 0)
-fantasma.setSolido((x, y, z) => y < 0);
+fantasma.setSolido(casa.solido);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -34,6 +37,7 @@ const relogio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.1);
   fantasma.update(dt);
+  casa.atualizarPortas(dt, [fantasma.pos]);
   renderer.render(scene, camera);
 });
 
