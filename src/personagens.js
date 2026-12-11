@@ -167,6 +167,23 @@ function animarAnimal(m, pose, t, movendo) {
   else if (!cao && pose !== 'dormir' && pose !== 'arrepiar') cauda.rotation.z = Math.sin(t * 1.5) * 0.25;
 }
 
+// balão de fala (sprite reaproveitado; .dizer(texto) redesenha)
+export function balao() {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  const tex = new THREE.CanvasTexture(cv);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  s.scale.set(2, 0.375, 1); s.renderOrder = 11; s.visible = false;
+  s.dizer = txt => {
+    const g = cv.getContext('2d'); g.clearRect(0, 0, 512, 96); g.font = 'bold 34px system-ui';
+    const w = Math.min(500, g.measureText(txt).width + 40);
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(256 - w / 2, 8, w, 62, 20); g.fill();
+    g.beginPath(); g.moveTo(240, 68); g.lineTo(256, 92); g.lineTo(272, 68); g.fill();
+    g.fillStyle = '#222'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 40);
+    tex.needsUpdate = true; s.visible = true;
+  };
+  return s;
+}
+
 // placa de nome flutuante
 export function placaNome(texto) {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;

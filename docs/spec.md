@@ -132,7 +132,7 @@ E no andar de cima = vão da escada (guarda-corpo de vidro). Telhado da casa: la
 - **Gato 2: Frajola** – preto #1E1E1E com peito e patas brancos.
 
 ## Rotina diária (hora do jogo → cômodo → atividade)
-**Rafael (pai):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 sai pela garagem (trabalho) · 18:00 chega pela frente · 18:30 gourmet churrasqueira · 19:30 sala jantar · 20:30 sala TV · 22:30 suíte dormir.
+**Rafael (pai):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 sai pela garagem (trabalho) · 12:10 volta para o almoço · 12:30 sala almoço · 13:30 sai · 18:00 chega pela frente · 18:30 gourmet churrasqueira · 19:30 sala jantar · 20:30 sala TV · 22:30 suíte dormir.
 **Júlia (mãe):** 06:30 suíte acordar · 07:00 cozinha café · 08:00 sala notebook (home office) · 12:00 cozinha cozinhar · 12:30 sala almoço · 14:00 edícula lavar roupa · 15:00 sala notebook · 17:00 quintal piscina · 19:00 cozinha cozinhar · 19:30 sala jantar · 21:00 sala TV · 23:00 suíte dormir.
 **Helena:** 07:00 cozinha café · 07:30 sai (escola) · 12:20 chega · 12:30 sala almoço · 14:00 quarto 1 estudar · 16:00 quarto 1 celular · 17:00 quintal piscina · 19:30 sala jantar · 20:30 quarto 1 celular · 23:00 dormir.
 **Laura:** 07:00 cozinha café · 07:30 sai (escola) · 12:20 chega · 12:30 sala almoço · 14:00 quarto 2 lição · 15:30 quintal brincar com cachorros · 17:00 sala TV · 19:30 sala jantar · 21:00 quarto 2 dormir.

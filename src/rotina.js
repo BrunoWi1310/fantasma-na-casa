@@ -1,6 +1,6 @@
 // Rotinas, relógio, A* em grid e máquina de estados (andar → atividade → próximo item).
 import { TERREO, SUPERIOR } from './casa.js';
-import { gerarVoxel, animar, placaNome, FAMILIA } from './personagens.js';
+import { gerarVoxel, animar, placaNome, balao, FAMILIA } from './personagens.js';
 import { ANIMAIS } from './animais.js';
 
 const PI = Math.PI, P2 = PI / 2;
@@ -34,10 +34,29 @@ for (let z = 24; z <= 27; z++) for (let x = 1; x <= 10; x++) {
   const ch = TERREO[z][x];
   if (ch === '~') AREAS.piscina.push([x, z]); else if (ch === '"' || ch === '=') AREAS.quintal.push([x, z]);
 }
+// células livres por andar (para os gatos fugirem)
+const ANDAVEIS = [[], []];
+for (let z = 2; z < 29; z++) for (let x = 0; x < 16; x++) {
+  if ('CLHSGAD"=P'.includes(TERREO[z][x])) ANDAVEIS[0].push([x, z]);
+  if ('123MKBHD'.includes(SUPERIOR[z]?.[x] || '#')) ANDAVEIS[1].push([x, z]);
+}
+
+const FALAS = {
+  'Tomando café': ['Bom dia!', 'Cadê o café?', 'Que sono...'], Cozinhando: ['Hmm, cheiroso!', 'Quase pronto!'],
+  'Fazendo o jantar': ['Jantar em 10 minutos!', 'Alguém põe a mesa?'], 'Fazendo churrasco': ['Picanha saindo!', 'Quem quer linguiça?'],
+  'Lavando roupa': ['Quanta roupa...', 'Cadê a outra meia?'],
+  comer: ['Que delícia!', 'Passa o arroz?', 'Tô cheio!'], notebook: ['Reunião de novo...', 'Enviando o e-mail'],
+  sentar: ['Que filme bom!', 'Muda de canal?', 'Aumenta o volume!'], estudar: ['Hmm, difícil...', 'Prova amanhã!'],
+  celular: ['kkkkk', 'Olha isso!'], videogame: ['Passei de fase!', 'Só mais uma!'], brincar: ['Pega, Thor!', 'Vem, Pipoca!', 'Corre!'],
+  nadar: ['Água gelada!', 'Olha meu mergulho!'], parado: ['Cheguei!', 'Oi, gente!'],
+  deitar: ['Mais cinco minutos...'], dormir: ['Zzz...'],
+};
+const sorteio = l => l[Math.floor(Math.random() * l.length)];
 
 // 'HH:MM ponto pose Texto'
 const ROTINAS = {
   pai: ['06:30 cama_pai deitar Acordando', '07:00 cafe_pai trabalhar Tomando café', '08:00 fora fora Trabalhando fora',
+    '12:10 entrada parado Voltando para o almoço', '12:30 j_pai comer Almoçando', '13:30 fora fora Trabalhando fora',
     '18:00 entrada parado Chegando em casa', '18:30 churrasco trabalhar Fazendo churrasco', '19:30 j_pai comer Jantando',
     '20:30 sofa1 sentar Vendo TV', '22:30 cama_pai dormir Dormindo'],
   mae: ['06:30 cama_mae deitar Acordando', '07:00 cafe_mae trabalhar Tomando café', '08:00 j_mae notebook Trabalhando no notebook',
@@ -110,18 +129,35 @@ export function criarMundoVivo(scene) {
   const agentes = [...FAMILIA, ...ANIMAIS].map(def => {
     const m = gerarVoxel(def), placa = placaNome(def.nome);
     placa.position.y = def.tipo === 'quadrupede' ? def.alt + 0.35 : def.altura + 0.45;
-    m.root.add(placa); scene.add(m.root);
+    const fala = balao(); fala.position.y = placa.position.y + 0.4;
+    m.root.add(placa, fala); scene.add(m.root);
     const vel = def.tipo !== 'quadrupede' ? (def.altura < 1.6 ? 2.4 : 2.0) : def.especie === 'cao' ? 2.6 : 2.2;
-    return { def, m, placa, vel, l: 0, rotina: ROTINAS[def.id].map(parse), idx: -1, caminho: [], pausa: 0, movendo: false, item: null };
+    return { def, m, placa, fala, vel, l: 0, rotina: ROTINAS[def.id].map(parse), idx: -1, caminho: [], pausa: 0, movendo: false,
+      item: null, reacao: null, tR: 0, tFala: 0, proxFala: 3 + Math.random() * 15, tSeguir: 0, seguindo: false };
   });
+  const animal = a => a.def.tipo === 'quadrupede', cao = a => a.def.especie === 'cao';
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
+  const falar = (a, txt) => { a.fala.dizer(txt); a.tFala = 3; };
+  function fugir(a, g) {
+    const cand = ANDAVEIS[a.l]; let melhor = null, md = 0;
+    for (let k = 0; k < 25; k++) {
+      const c = sorteio(cand), d = Math.hypot(c[0] + 0.5 - g.x, c[1] + 0.5 - g.z);
+      if (d > md && d < 14) { md = d; melhor = c; }
+    }
+    if (melhor) planejar(a, [melhor[0] + 0.5, altura(a.l, ...melhor), melhor[1] + 0.5, 0, a.l]);
+  }
 
   const itemAtual = a => {
     let i = a.rotina.length - 1;
     for (let k = 0; k < a.rotina.length; k++) if (a.rotina[k].min <= hora) i = k;
     return i;
   };
-  const alvoDe = item => {
+  const alvoDe = (item, a) => {
     if (item.ponto[0] !== '~') return PONTOS[item.ponto];
+    if (a && item.pose === 'brincar') { // crianças brincam perto dos cachorros que estão no quintal
+      const c = agentes.find(o => cao(o) && o.m.root.position.z >= 24 && o.m.root.position.z < 28);
+      if (c) { const p = c.m.root.position; return [Math.floor(p.x) + 0.5, 0, Math.floor(p.z) + 0.5, 0, 0]; }
+    }
     const [x, z] = AREAS[item.ponto.slice(1)][Math.floor(Math.random() * AREAS[item.ponto.slice(1)].length)];
     return [x + 0.5, 0, z + 0.5, Math.random() * 6, 0];
   };
@@ -142,21 +178,53 @@ export function criarMundoVivo(scene) {
     if (a.item.pose === 'fora') a.m.root.visible = false;
   }
 
-  function update(dt, fantasma) {
+  function update(dt, g) {
     t += dt; hora = (hora + dt * MIN_POR_SEG) % 1440;
     for (const a of agentes) {
-      const i = itemAtual(a), root = a.m.root;
-      if (i !== a.idx) {
+      const i = itemAtual(a), root = a.m.root, pos = root.position;
+      // animais sentem o fantasma: cachorro late, gato arrepia e foge
+      if (animal(a) && root.visible) {
+        const perto = dist(pos, g) < 3 && Math.abs(g.y - 1 - pos.y) < 2.5;
+        if (perto && !a.reacao) {
+          a.reacao = cao(a) ? 'latir' : 'fugir'; a.tR = 0; a.caminho = []; a.tLatido = 0;
+          if (!cao(a)) { fugir(a, g); falar(a, 'Fsssss!'); }
+        }
+        if (a.reacao) {
+          a.tR += dt;
+          if (a.reacao === 'latir') {
+            a.caminho = []; root.rotation.y = Math.atan2(g.x - pos.x, g.z - pos.z);
+            if ((a.tLatido -= dt) <= 0) { falar(a, 'Au! Au!'); a.tLatido = 1.5; }
+          }
+          if (dist(pos, g) > 5 && (a.reacao === 'latir' || !a.caminho.length)) { a.reacao = null; a.idx = -1; }
+        }
+      }
+      if (i !== a.idx && !a.reacao) {
         a.idx = i; a.item = a.rotina[i];
         if (!root.visible) { posicionar(a, PONTOS.fora); root.visible = true; }
-        planejar(a, alvoDe(a.item));
+        planejar(a, alvoDe(a.item, a));
+      }
+      // cachorros seguem quem está chegando em casa
+      if (cao(a) && !a.reacao && (a.tSeguir -= dt) <= 0) {
+        a.tSeguir = 1;
+        const h = agentes.find(o => !animal(o) && o.m.root.visible && o.item.ponto === 'entrada' && o.movendo);
+        if (h) { const p = h.m.root.position; planejar(a, [p.x, p.y, p.z, 0, h.l]); a.seguindo = true; }
+        else if (a.seguindo) { a.seguindo = false; planejar(a, alvoDe(a.item, a)); }
       }
       const wander = a.item.ponto[0] === '~';
-      if (!a.caminho.length && wander && (a.pausa -= dt) <= 0) { planejar(a, alvoDe(a.item)); a.pausa = 1.5 + Math.random() * 3; }
-      a.movendo = a.caminho.length > 0;
+      if (!a.caminho.length && wander && !a.reacao && (a.pausa -= dt) <= 0) { planejar(a, alvoDe(a.item, a)); a.pausa = 1.5 + Math.random() * 3; }
+      // balões de fala ocasionais
+      if (a.tFala > 0 && (a.tFala -= dt) <= 0) a.fala.visible = false;
+      if (root.visible && !a.reacao && (a.proxFala -= dt) <= 0) {
+        a.proxFala = 10 + Math.random() * 20;
+        const p = a.item.pose, lista = p === 'dormir' ? FALAS.dormir : animal(a) ? (cao(a) ? ['Au!', 'Woof!'] : ['Miau', 'Prrr...'])
+          : a.movendo ? null : FALAS[a.item.texto] || FALAS[p];
+        if (lista && dist(pos, g) < 12) falar(a, sorteio(lista));
+      }
+      const fugindo = a.reacao === 'fugir';
+      a.movendo = a.caminho.length > 0 && !(fugindo && a.tR < 0.5);
       if (a.movendo) {
         const w = a.caminho[0], dx = w.x - root.position.x, dz = w.z - root.position.z, d = Math.hypot(dx, dz);
-        const passo = a.vel * (a.item.pose === 'correr' ? 1.7 : 1) * (a.item.pose === 'nadar' ? 0.6 : 1) * dt;
+        const passo = a.vel * (a.item.pose === 'correr' || fugindo ? 1.7 : 1) * (a.item.pose === 'nadar' ? 0.6 : 1) * dt;
         if (d <= passo) {
           root.position.x = w.x; root.position.z = w.z; root.position.y = w.y; a.l = w.l; a.caminho.shift();
           if (w.fim) { if (!wander) posicionar(a, w.fim); if (a.item.pose === 'fora') root.visible = false; }
@@ -166,15 +234,30 @@ export function criarMundoVivo(scene) {
           root.rotation.y = Math.atan2(dx, dz);
         }
       }
-      const pose = a.movendo && a.item.pose !== 'nadar' && a.item.pose !== 'correr' ? 'andar' : a.item.pose;
+      let pose = a.movendo && a.item.pose !== 'nadar' && a.item.pose !== 'correr' ? 'andar' : a.item.pose;
+      if (a.reacao === 'latir') pose = 'latir';
+      if (fugindo) pose = a.movendo ? 'correr' : 'arrepiar';
       animar(a.m, pose, t, a.movendo);
-      a.placa.visible = root.visible && root.position.distanceTo(fantasma) < 5;
+      a.placa.visible = root.visible && dist(pos, g) < 5 && Math.abs(g.y - pos.y) < 4;
     }
   }
 
+  // HUD: o que a pessoa/animal mais próximo está fazendo
+  function descrever(g) {
+    let melhor = null, md = 4;
+    for (const a of agentes) {
+      const d = dist(a.m.root.position, g);
+      if (a.m.root.visible && d < md && Math.abs(g.y - a.m.root.position.y) < 4) { md = d; melhor = a; }
+    }
+    if (!melhor) return '';
+    const txt = melhor.reacao === 'latir' ? 'Latindo para o fantasma!' : melhor.reacao === 'fugir' ? 'Fugindo do fantasma!'
+      : melhor.seguindo ? 'Seguindo quem chegou' : melhor.item.texto;
+    return `${melhor.def.nome}: ${txt}`;
+  }
+
   return {
-    update, agentes,
-    get hora() { return hora; },
+    update, agentes, descrever,
+    get hora() { return hora; }, set hora(v) { hora = v; },
     posicoes: () => agentes.filter(a => a.m.root.visible).map(a => a.m.root.position),
   };
 }

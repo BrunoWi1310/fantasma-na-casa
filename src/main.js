@@ -35,10 +35,33 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+// luzes da casa (acendem à noite)
+const lampadas = [[4, 2.5, 9.5], [5, 2.5, 15.5], [12, 2.5, 15.5], [9, 2.5, 21], [8, 2.5, 26], [4, 6.5, 8], [4, 6.5, 12.5], [5, 6.5, 16], [13.5, 6.5, 8.5]]
+  .map(([x, y, z]) => { const l = new THREE.PointLight('#ffd9a0', 0, 8, 1); l.position.set(x, y, z); scene.add(l); return l; });
+const CEU_DIA = new THREE.Color('#8EC9F0'), CEU_NOITE = new THREE.Color('#0E1630'), CEU_TARDE = new THREE.Color('#F0A070');
+const suave = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+const hud = { hora: document.getElementById('hora'), acao: document.getElementById('acao') };
+
+function cicloDia(h) {
+  const dia = Math.min(suave(5.5, 7, h), 1 - suave(17.5, 19, h));
+  scene.background.copy(CEU_NOITE).lerp(CEU_DIA, dia);
+  if (dia > 0 && dia < 1) scene.background.lerp(CEU_TARDE, 0.35 * Math.sin(dia * Math.PI));
+  amb.intensity = 0.35 + 1.85 * dia; sol.intensity = 1.6 * dia;
+  const ang = ((h - 6) / 12) * Math.PI;
+  sol.position.set(Math.cos(ang) * 40, Math.max(5, Math.sin(ang) * 40), -10);
+  const acesas = h > 17.3 || h < 7 ? (h > 23.5 || h < 5.5 ? 0 : 1) : 0;
+  for (const l of lampadas) l.intensity += (acesas * 2.5 - l.intensity) * 0.05;
+}
+
 const relogio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.1);
   fantasma.update(dt);
+  const h = vida.hora / 60;
+  cicloDia(h);
+  hud.hora.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(vida.hora % 60)).padStart(2, '0')}`;
+  const txt = vida.descrever(fantasma.pos);
+  hud.acao.textContent = txt; hud.acao.style.display = txt ? 'block' : 'none';
   vida.update(dt, fantasma.pos);
   casa.atualizarPortas(dt, [fantasma.pos, ...vida.posicoes()]);
   renderer.render(scene, camera);
