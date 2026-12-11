@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fantasma na Casa</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif;touch-action:none;user-select:none}
+  canvas{display:block}
+  #inicio{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;text-align:center;cursor:pointer;z-index:5}
+  #inicio b{font-size:1.6em}
+  #aviso{position:fixed;top:12px;left:50%;transform:translateX(-50%);color:#fff;background:#0007;padding:4px 10px;border-radius:6px;opacity:0;transition:opacity .4s;z-index:4}
+  #mira{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff8;z-index:3}
+  .mob{display:none}
+  body.touch .mob{display:block}
+  #joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#fff3;z-index:4}
+  #joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#fff9}
+  .bt{position:fixed;right:24px;width:56px;height:56px;border-radius:50%;background:#fff3;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;z-index:4}
+  body.touch .bt{display:flex}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="inicio"><div><b>👻 Fantasma na Casa</b><br><br>Clique para começar<br><small>WASD/setas andar · mouse olhar · Espaço sobe · Shift desce · G colisão</small></div></div>
+<div id="aviso"></div>
+<div id="mira"></div>
+<div id="joy" class="mob"><i></i></div>
+<div id="up" class="bt mob" style="bottom:150px">▲</div>
+<div id="down" class="bt mob" style="bottom:84px">▼</div>
+<div id="gbt" class="bt mob" style="bottom:18px;font-size:16px">G</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
