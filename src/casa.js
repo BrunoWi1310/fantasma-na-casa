@@ -231,7 +231,7 @@ export function instancias(lista, mat, comCor) {
   const mx = new THREE.Matrix4(), c = new THREE.Color();
   lista.forEach(([x, y, z, w, h, d, cor], i) => {
     m.setMatrixAt(i, mx.makeScale(w, h, d).setPosition(x + w / 2, y + h / 2, z + d / 2));
-    if (comCor) m.setColorAt(i, c.set(cor));
+    if (comCor) m.setColorAt(i, c.set(cor).multiplyScalar(0.95 + Math.random() * 0.07)); // leve variação entre blocos
   });
   return m;
 }

@@ -8,6 +8,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 const leve = matchMedia('(pointer: coarse)').matches; // celular: menos pixels para rodar liso
 renderer.setPixelRatio(Math.min(devicePixelRatio, leve ? 1.25 : 2));
 renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = leve ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -17,7 +19,19 @@ const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 4
 const amb = new THREE.HemisphereLight('#ffffff', '#c8c0b0', 2.2);
 const sol = new THREE.DirectionalLight('#fff6e0', 1.6);
 sol.position.set(20, 40, -10);
-scene.add(amb, sol);
+sol.castShadow = true; sol.shadow.mapSize.set(leve ? 1024 : 2048, leve ? 1024 : 2048);
+Object.assign(sol.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 120 });
+sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.04;
+sol.target.position.set(8, 0, 14);
+scene.add(amb, sol, sol.target);
+// céu em degradê (zênite mais escuro, horizonte mais claro)
+const ceuU = { topo: { value: new THREE.Color() }, horiz: { value: new THREE.Color() } };
+const ceu = new THREE.Mesh(new THREE.SphereGeometry(380, 24, 12), new THREE.ShaderMaterial({
+  uniforms: ceuU, side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying float a; void main(){ a = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 topo; uniform vec3 horiz; varying float a; void main(){ gl_FragColor = vec4(mix(horiz, topo, pow(max(a,0.),0.6)), 1.); }',
+}));
+ceu.renderOrder = -1; scene.add(ceu);
 
 const chao = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: '#6DAA3C' }));
 chao.rotation.x = -Math.PI / 2;
@@ -28,6 +42,12 @@ const casa = criarCasa();
 const mundo = criarMundo();
 scene.add(casa.grupo, mundo.grupo);
 const vida = criarMundoVivo(scene);
+scene.traverse(o => { // sombras em tudo que é sólido (vidro, nuvens e placas ficam de fora)
+  if (!o.isMesh || o === ceu) return;
+  const m = o.material;
+  if (m.transparent || m.fog === false) return;
+  o.receiveShadow = true; o.castShadow = o !== chao;
+});
 
 const fantasma = criarFantasma(camera, renderer.domElement);
 fantasma.setSolido((x, y, z) => casa.solido(x, y, z) || mundo.solido(x, y, z));
@@ -51,7 +71,11 @@ function cicloDia(h) {
   if (dia > 0 && dia < 1) scene.background.lerp(CEU_TARDE, 0.35 * Math.sin(dia * Math.PI));
   amb.intensity = 0.35 + 1.85 * dia; sol.intensity = 1.6 * dia;
   const ang = ((h - 6) / 12) * Math.PI;
-  sol.position.set(Math.cos(ang) * 40, Math.max(5, Math.sin(ang) * 40), -10);
+  sol.position.set(8 + Math.cos(ang) * 40, Math.max(6, Math.sin(ang) * 45), 14 - 22);
+  sol.color.setHSL(0.1, 0.6, 0.6 + 0.35 * Math.sin(Math.min(1, Math.max(0, ang / Math.PI)) * Math.PI)); // sol mais alaranjado cedo e no fim da tarde
+  ceuU.horiz.value.copy(scene.background).lerp(new THREE.Color('#ffffff'), 0.35 * dia);
+  ceuU.topo.value.copy(scene.background).multiplyScalar(0.75);
+  ceu.position.copy(camera.position);
   const acesas = h > 17.3 || h < 7 ? (h > 23.5 || h < 5.5 ? 0 : 1) : 0;
   for (const l of lampadas) l.intensity += (acesas * 2.5 - l.intensity) * 0.05;
   scene.fog.color.copy(scene.background);
