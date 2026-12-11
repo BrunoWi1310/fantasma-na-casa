@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fantasma na Casa</title>
 <style>
@@ -19,8 +20,19 @@
   body.touch .mob{display:block}
   #joy{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:#fff3;border:2px solid #fff5;z-index:4}
   #joy i{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:#fffa}
-  .bt{position:fixed;right:calc(20px + env(safe-area-inset-right));width:62px;height:62px;border-radius:50%;background:#fff3;border:2px solid #fff5;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;z-index:4}
+  .bt{position:fixed;right:calc(20px + env(safe-area-inset-right));width:62px;height:62px;border-radius:50%;background:#fff3;border:2px solid #fff5;color:#fff;font-size:24px;align-items:center;justify-content:center;z-index:4}
   body.touch .bt{display:flex}
+  #girar{display:none;position:fixed;inset:0;z-index:9;background:#111;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:30px}
+  #girar b{display:block;font-size:64px;margin-bottom:16px;animation:gira 1.6s ease-in-out infinite}
+  @keyframes gira{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  @media (orientation:portrait){body.touch #girar{display:flex}}
+  @media (orientation:landscape) and (max-height:500px){
+    #joy{width:120px;height:120px;left:calc(24px + env(safe-area-inset-left));bottom:16px}
+    #joy i{left:37px;top:37px;width:46px;height:46px}
+    .bt{width:52px;height:52px;font-size:20px;right:calc(24px + env(safe-area-inset-right))}
+    #up{bottom:136px!important}#down{bottom:76px!important}#gbt{bottom:16px!important}
+    #hora{font-size:16px;top:8px}#acao{top:8px;font-size:14px;padding:4px 10px}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -28,6 +40,7 @@
 </head>
 <body>
 <div id="inicio"><div><b>👻 Fantasma na Casa</b><br><br>Toque ou clique para começar<br><small id="dica">WASD/setas andar · mouse olhar · Espaço sobe · Shift desce · G colisão</small></div></div>
+<div id="girar"><div><b>📱</b>Gire o celular para a horizontal</div></div>
 <div id="aviso"></div>
 <div id="mira"></div>
 <div id="hora">06:50</div>

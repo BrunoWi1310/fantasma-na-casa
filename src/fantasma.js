@@ -36,7 +36,10 @@ export function criarFantasma(camera, dom) {
     $('inicio').style.display = 'none';
     comMouse = e.pointerType !== 'touch' && !celular;
     if (comMouse) Promise.resolve(dom.requestPointerLock()).catch(() => {});
-    else document.documentElement.requestFullscreen?.().catch(() => {});
+    else { // celular: tela cheia e trava na horizontal (onde o navegador permitir)
+      const p = document.documentElement.requestFullscreen?.();
+      Promise.resolve(p).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    }
   });
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && comMouse) $('inicio').style.display = 'flex';
