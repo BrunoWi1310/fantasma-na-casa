@@ -12,6 +12,7 @@ Caminhos sempre relativos (GitHub Pages).
 - src/personagens.js – gerador voxel compartilhado + família
 - src/animais.js – cachorros e gatos (usam o mesmo gerador)
 - src/rotina.js – rotinas, máquina de estados, A*
+- src/mundo.js – rua, vizinhos, árvores, morros, nuvens
 - docs/spec.md – planta, paleta, personagens, rotinas (fonte única)
 
 ## Regras de economia

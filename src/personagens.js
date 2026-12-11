@@ -102,11 +102,9 @@ function quadrupede(p) {
 }
 
 export const FAMILIA = [
-  { id: 'pai', nome: 'Rafael', altura: 1.85, pele: '#E8B996', cabelo: '#2A1E18', estilo: 'baguncado', camisa: '#FFFFFF', jaqueta: '#1C1C1E', calca: '#34435E', barba: true, oculos: '#111111', brinco: true },
-  { id: 'mae', nome: 'Júlia', altura: 1.7, pele: '#F1C6A8', cabelo: '#B5562B', estilo: 'longo', camisa: '#F3E9A6', bracoCor: '#F1C6A8', calca: '#E9B8C0', sapato: '#EEEEEE', oculos: '#C9A24A' },
-  { id: 'helena', nome: 'Helena', altura: 1.55, pele: '#F1C6A8', cabelo: '#B5562B', estilo: 'longo', camisa: '#8FD3C7', calca: '#5A7BA8', curta: true, sapato: '#FFFFFF', oculos: '#C9A24A' },
-  { id: 'laura', nome: 'Laura', altura: 1.3, pele: '#EDBE9F', cabelo: '#3A2A20', estilo: 'franja', camisa: '#F3D36B', bracoCor: '#EDBE9F', vestido: true, sapato: '#E9B8C0', sardas: true },
-  { id: 'davi', nome: 'Davi', altura: 1.05, pele: '#E8B996', cabelo: '#2A1E18', estilo: 'baguncado', camisa: '#3F6FCB', calca: '#8A8A8A', curta: true, emblema: true, oculos: '#111111' },
+  { id: 'pai', nome: 'Bruno', altura: 1.85, pele: '#E8B996', cabelo: '#2A1E18', estilo: 'baguncado', camisa: '#FFFFFF', jaqueta: '#1C1C1E', calca: '#34435E', barba: true, oculos: '#111111', brinco: true },
+  { id: 'mae', nome: 'Andreza', altura: 1.7, pele: '#F1C6A8', cabelo: '#B5562B', estilo: 'longo', camisa: '#F3E9A6', bracoCor: '#F1C6A8', calca: '#E9B8C0', sapato: '#EEEEEE', oculos: '#C9A24A' },
+  { id: 'olivia', nome: 'Olivia', altura: 1.55, pele: '#F1C6A8', cabelo: '#B5562B', estilo: 'longo', camisa: '#8FD3C7', calca: '#5A7BA8', curta: true, sapato: '#FFFFFF', oculos: '#C9A24A' },
 ];
 
 // ---- animações por pose ----

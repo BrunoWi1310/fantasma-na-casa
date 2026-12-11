@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { criarFantasma } from './fantasma.js';
 import { criarCasa } from './casa.js';
 import { criarMundoVivo } from './rotina.js';
+import { criarMundo } from './mundo.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -10,24 +11,25 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#8EC9F0');
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 300);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 400);
 
 const amb = new THREE.HemisphereLight('#ffffff', '#c8c0b0', 2.2);
 const sol = new THREE.DirectionalLight('#fff6e0', 1.6);
 sol.position.set(20, 40, -10);
 scene.add(amb, sol);
 
-// chão provisório (a casa entra na Fase 2)
-const chao = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: '#6DAA3C' }));
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: '#6DAA3C' }));
 chao.rotation.x = -Math.PI / 2;
 scene.add(chao);
+scene.fog = new THREE.Fog('#8EC9F0', 70, 230);
 
 const casa = criarCasa();
-scene.add(casa.grupo);
+const mundo = criarMundo();
+scene.add(casa.grupo, mundo.grupo);
 const vida = criarMundoVivo(scene);
 
 const fantasma = criarFantasma(camera, renderer.domElement);
-fantasma.setSolido(casa.solido);
+fantasma.setSolido((x, y, z) => casa.solido(x, y, z) || mundo.solido(x, y, z));
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -51,6 +53,8 @@ function cicloDia(h) {
   sol.position.set(Math.cos(ang) * 40, Math.max(5, Math.sin(ang) * 40), -10);
   const acesas = h > 17.3 || h < 7 ? (h > 23.5 || h < 5.5 ? 0 : 1) : 0;
   for (const l of lampadas) l.intensity += (acesas * 2.5 - l.intensity) * 0.05;
+  scene.fog.color.copy(scene.background);
+  return dia < 0.5;
 }
 
 const relogio = new THREE.Clock();
@@ -58,7 +62,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.1);
   fantasma.update(dt);
   const h = vida.hora / 60;
-  cicloDia(h);
+  mundo.update(dt, cicloDia(h));
   hud.hora.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(vida.hora % 60)).padStart(2, '0')}`;
   const txt = vida.descrever(fantasma.pos);
   hud.acao.textContent = txt; hud.acao.style.display = txt ? 'block' : 'none';

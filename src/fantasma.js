@@ -87,6 +87,12 @@ export function criarFantasma(camera, dom) {
         if (solido(Math.floor(x + ox), Math.floor(y0 + oy), Math.floor(z + oz))) return true;
     return false;
   }
+  // chão exatamente sob os pés (evita afundar e quicar a cada quadro)
+  function pisando(x, y, z) {
+    for (const ox of [-RAIO, RAIO]) for (const oz of [-RAIO, RAIO])
+      if (solido(Math.floor(x + ox), Math.floor(y), Math.floor(z + oz))) return true;
+    return false;
+  }
   function moverH(dx, dz) {
     for (const [ax, az] of [[dx, 0], [0, dz]]) {
       const nx = pos.x + ax, nz = pos.z + az;
@@ -111,7 +117,7 @@ export function criarFantasma(camera, dom) {
       moverH(dx, dz);
       vy -= GRAV * dt;
       const ny = pos.y + vy * dt;
-      if (vy < 0 && bate(pos.x, ny - OLHO, pos.z)) { pos.y = Math.floor(ny - OLHO) + 1 + OLHO; vy = 0; }
+      if (vy < 0 && pisando(pos.x, ny - OLHO, pos.z)) { pos.y = Math.floor(ny - OLHO) + 1 + OLHO; vy = 0; }
       else if (vy > 0 && bate(pos.x, ny - OLHO, pos.z)) vy = 0;
       else pos.y = ny;
       if (v > 0 && vy === 0) vy = 6; // pulo
