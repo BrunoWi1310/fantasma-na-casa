@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { criarFantasma } from './fantasma.js';
 import { criarCasa } from './casa.js';
+import { criarMundoVivo } from './rotina.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -23,6 +24,7 @@ scene.add(chao);
 
 const casa = criarCasa();
 scene.add(casa.grupo);
+const vida = criarMundoVivo(scene);
 
 const fantasma = criarFantasma(camera, renderer.domElement);
 fantasma.setSolido(casa.solido);
@@ -37,8 +39,9 @@ const relogio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.1);
   fantasma.update(dt);
-  casa.atualizarPortas(dt, [fantasma.pos]);
+  vida.update(dt, fantasma.pos);
+  casa.atualizarPortas(dt, [fantasma.pos, ...vida.posicoes()]);
   renderer.render(scene, camera);
 });
 
-export { scene, camera, fantasma };
+export { scene, camera, fantasma, vida };
